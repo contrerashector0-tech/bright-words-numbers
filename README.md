@@ -1,5 +1,9 @@
 # Bright Words & Numbers
 
+## Open the website
+
+Visit [Bright Words & Numbers](https://contrerashector0-tech.github.io/bright-words-numbers/) from an iPad, phone, or computer.
+
 An iPad-first learning app for practicing kindergarten sight words and numbers 1–100 through touch and speech.
 
 ## Current prototype

@@ -1,13 +1,14 @@
 {
   "expo": {
-    "name": "bright-words-numbers",
+    "name": "Bright Words & Numbers",
     "slug": "bright-words-numbers",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hector.brightwordsnumbers"
     },
     "android": {
       "adaptiveIcon": {
@@ -20,6 +21,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "scheme": "bright-words-numbers",
+    "plugins": ["expo-router", "expo-status-bar"],
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }

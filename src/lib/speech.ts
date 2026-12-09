@@ -1,0 +1,35 @@
+import * as Speech from 'expo-speech';
+
+const LETTER_SOUNDS: Record<string, { spoken: string; label: string }> = {
+  a: { spoken: 'ah, ah', label: '/a/' }, b: { spoken: 'buh, buh', label: '/b/' },
+  c: { spoken: 'kuh, kuh', label: '/k/' }, d: { spoken: 'duh, duh', label: '/d/' },
+  e: { spoken: 'eh, eh', label: '/e/' }, f: { spoken: 'fff, fff', label: '/f/' },
+  g: { spoken: 'guh, guh', label: '/g/' }, h: { spoken: 'huh, huh', label: '/h/' },
+  i: { spoken: 'ih, ih', label: '/i/' }, j: { spoken: 'juh, juh', label: '/j/' },
+  k: { spoken: 'kuh, kuh', label: '/k/' }, l: { spoken: 'lll, lll', label: '/l/' },
+  m: { spoken: 'mmm, mmm', label: '/m/' }, n: { spoken: 'nnn, nnn', label: '/n/' },
+  o: { spoken: 'ah, ah', label: '/o/' }, p: { spoken: 'puh, puh', label: '/p/' },
+  q: { spoken: 'kwuh, kwuh', label: '/kw/' }, r: { spoken: 'rrr, rrr', label: '/r/' },
+  s: { spoken: 'sss, sss', label: '/s/' }, t: { spoken: 'tuh, tuh', label: '/t/' },
+  u: { spoken: 'uh, uh', label: '/u/' }, v: { spoken: 'vvv, vvv', label: '/v/' },
+  w: { spoken: 'wuh, wuh', label: '/w/' }, x: { spoken: 'ks, ks', label: '/ks/' },
+  y: { spoken: 'yuh, yuh', label: '/y/' }, z: { spoken: 'zzz, zzz', label: '/z/' },
+};
+
+export function letterSound(letter: string) {
+  return LETTER_SOUNDS[letter.toLowerCase()] ?? { spoken: letter, label: letter };
+}
+
+export async function speak(text: string, rate = 0.72): Promise<void> {
+  await Speech.stop();
+  Speech.speak(text, {
+    language: 'en-US',
+    rate,
+    pitch: 1.04,
+    volume: 1,
+  });
+}
+
+export function speakLetter(letter: string): Promise<void> {
+  return speak(letterSound(letter).spoken, 0.56);
+}

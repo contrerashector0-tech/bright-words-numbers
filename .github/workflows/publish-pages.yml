@@ -1,0 +1,50 @@
+name: Publish Bright Words & Numbers
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Export Expo web app
+        run: npm run export:web
+
+      - name: Prepare site files
+        run: |
+          mkdir -p /tmp/bright-words-site
+          cp -R dist/. /tmp/bright-words-site/
+          touch /tmp/bright-words-site/.nojekyll
+
+      - name: Publish gh-pages branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan gh-pages
+          git rm -rf .
+          cp -R /tmp/bright-words-site/. .
+          git add -A
+          git commit -m "Publish website from ${GITHUB_SHA}"
+          git push --force origin gh-pages

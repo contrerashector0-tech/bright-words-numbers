@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Header } from '@/components/Header';
 import { PracticeNav } from '@/components/PracticeNav';
 import { ScreenShell } from '@/components/ScreenShell';
-import { DIGIT_NAMES, numberName } from '@/data/learning';
+import { DIGIT_NAMES, numberName, randomIndex } from '@/data/learning';
 import { speak } from '@/lib/speech';
 
 export default function NumberPracticeScreen() {
@@ -56,7 +56,7 @@ export default function NumberPracticeScreen() {
           <Text style={styles.exampleText}>{value} = {name}</Text>
         </View>
       </View>
-      <PracticeNav color="#138B75" previousDisabled={value === 1} nextDisabled={value === 100} onPrevious={() => goToNumber(value - 1)} onNext={() => goToNumber(value + 1)} />
+      <PracticeNav color="#138B75" randomLabel="Practice a random number" previousDisabled={value === 1} nextDisabled={value === 100} onPrevious={() => goToNumber(value - 1)} onRandom={() => goToNumber(randomIndex(100, value - 1) + 1)} onNext={() => goToNumber(value + 1)} />
     </ScreenShell>
   );
 }

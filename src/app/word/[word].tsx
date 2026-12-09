@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Header } from '@/components/Header';
 import { PracticeNav } from '@/components/PracticeNav';
 import { ScreenShell } from '@/components/ScreenShell';
-import { WORDS } from '@/data/learning';
+import { randomIndex, WORDS } from '@/data/learning';
 import { letterSound, speak, speakLetter } from '@/lib/speech';
 
 export default function WordPracticeScreen() {
@@ -20,7 +20,7 @@ export default function WordPracticeScreen() {
 
   const blend = () => {
     const sounds = letters.map((letter) => letterSound(letter).spoken.split(',')[0]).join(', ');
-    speak(`${sounds}. ${currentWord}`, 0.52);
+    speak(`${sounds}. ${currentWord}`, 0.62);
   };
 
   return (
@@ -60,7 +60,7 @@ export default function WordPracticeScreen() {
           <Text style={styles.blendIcon}>♫</Text><Text style={styles.blendText}>Blend the sounds</Text>
         </Pressable>
       </View>
-      <PracticeNav color="#7457E8" previousDisabled={safeIndex === 0} nextDisabled={safeIndex === WORDS.length - 1} onPrevious={() => goToWord(safeIndex - 1)} onNext={() => goToWord(safeIndex + 1)} />
+      <PracticeNav color="#7457E8" randomLabel="Practice a random word" previousDisabled={safeIndex === 0} nextDisabled={safeIndex === WORDS.length - 1} onPrevious={() => goToWord(safeIndex - 1)} onRandom={() => goToWord(randomIndex(WORDS.length, safeIndex))} onNext={() => goToWord(safeIndex + 1)} />
     </ScreenShell>
   );
 }

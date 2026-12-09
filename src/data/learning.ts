@@ -7,6 +7,16 @@ export const WORDS = [
 
 export const NUMBERS = Array.from({ length: 100 }, (_, index) => index + 1);
 
+export function randomIndex(length: number, currentIndex = -1): number {
+  if (length <= 1) return 0;
+  if (currentIndex < 0 || currentIndex >= length) {
+    return Math.floor(Math.random() * length);
+  }
+
+  const offset = Math.floor(Math.random() * (length - 1)) + 1;
+  return (currentIndex + offset) % length;
+}
+
 export const DIGIT_NAMES: Record<string, string> = {
   '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four',
   '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine',

@@ -29,7 +29,21 @@ An iPad-first learning app for practicing kindergarten sight words and numbers 1
 
 If the app is silent on the iPad, turn off Silent Mode and raise the media volume.
 
-## Developer checks
+## Website voice
+
+The website plays bundled Andrew Neural male audio for words, numbers, digits,
+and the existing letter/blend prompts. Clips are generated at a gentle pace and
+played at their original pitch, rather than slowing down the device voice.
+This is not ChatGPT's Spruce voice. Phonics prompts remain approximations and
+should be checked with a teacher before using them as pronunciation instruction.
+The native app and failed web playback retain device speech as a fallback.
+
+To regenerate clips, install `edge-tts==7.4.2` in Python and run
+`python scripts/generate-voice.py` with Node 24 available. Generation requires
+internet access; published playback uses only the bundled MP3 files and needs
+no API key. The manifest is written only after all clips succeed.
+
+## Validation
 
 ```powershell
 npx tsc --noEmit

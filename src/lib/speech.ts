@@ -1,4 +1,6 @@
 import * as Speech from 'expo-speech';
+import audioClips from '../data/audio-clips.json';
+import appConfig from '../../app.json';
 
 const FEMALE_VOICE_NAMES = /allison|aria|ava|female|jenny|karen|moira|samantha|serena|siri.*female|susan|tessa|victoria|zira|zoe/i;
 // Boundaries keep "male" from matching "female" and "tom" from matching "custom".
@@ -6,6 +8,8 @@ const MALE_VOICE_NAMES = /\b(aaron|alex|bruce|daniel|david|evan|fred|george|gord
 const NATURAL_VOICE_NAMES = /enhanced|natural|neural|premium/i;
 
 let preferredVoiceIdentifier: string | undefined;
+let activeAudio: HTMLAudioElement | undefined;
+let speechRequest = 0;
 
 async function getPreferredVoiceIdentifier(): Promise<string | undefined> {
   if (preferredVoiceIdentifier) return preferredVoiceIdentifier;
@@ -59,8 +63,31 @@ export function letterSound(letter: string) {
 }
 
 export async function speak(text: string, rate = 0.82): Promise<void> {
+  const request = ++speechRequest;
+  if (activeAudio) {
+    activeAudio.pause();
+    activeAudio.removeAttribute('src');
+    activeAudio.load();
+    activeAudio = undefined;
+  }
+  const clip = (audioClips as Record<string, string>)[text.trim().toLowerCase()];
+  if (typeof Audio !== 'undefined' && clip) {
+    void Speech.stop().catch(() => undefined);
+    const player = new Audio(`${appConfig.expo.experiments.baseUrl}/${clip}`);
+    activeAudio = player;
+    try {
+      await player.play();
+      return;
+    } catch {
+      if (request !== speechRequest) return;
+      player.pause();
+      activeAudio = undefined;
+    }
+  }
   await Speech.stop();
+  if (request !== speechRequest) return;
   const voice = await getPreferredVoiceIdentifier();
+  if (request !== speechRequest) return;
   Speech.speak(text, {
     language: 'en-US',
     rate,

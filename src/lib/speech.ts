@@ -1,7 +1,8 @@
 import * as Speech from 'expo-speech';
 
 const FEMALE_VOICE_NAMES = /allison|aria|ava|female|jenny|karen|moira|samantha|serena|siri.*female|susan|tessa|victoria|zira|zoe/i;
-const MALE_VOICE_NAMES = /aaron|alex|bruce|daniel|david|fred|gordon|male|ralph|tom/i;
+// Boundaries keep "male" from matching "female" and "tom" from matching "custom".
+const MALE_VOICE_NAMES = /\b(aaron|alex|bruce|daniel|david|evan|fred|george|gordon|guy|james|lee|liam|male|mark|nathan|oliver|ralph|rishi|ryan|thomas|tom)\b/i;
 const NATURAL_VOICE_NAMES = /enhanced|natural|neural|premium/i;
 
 let preferredVoiceIdentifier: string | undefined;
@@ -21,8 +22,9 @@ async function getPreferredVoiceIdentifier(): Promise<string | undefined> {
           (voice.language.toLowerCase() === 'en-us' ? 30 : 0) +
           (voice.quality === 'Enhanced' ? 50 : 0) +
           (NATURAL_VOICE_NAMES.test(searchableName) ? 40 : 0) +
-          (FEMALE_VOICE_NAMES.test(searchableName) ? 60 : 0) -
-          (MALE_VOICE_NAMES.test(searchableName) ? 60 : 0)
+          // Voice preference takes priority over accent and quality bonuses.
+          (MALE_VOICE_NAMES.test(searchableName) ? 200 : 0) -
+          (FEMALE_VOICE_NAMES.test(searchableName) ? 200 : 0)
         );
       };
 

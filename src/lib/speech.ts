@@ -62,15 +62,21 @@ export function letterSound(letter: string) {
   return LETTER_SOUNDS[letter.toLowerCase()] ?? { spoken: letter, label: letter };
 }
 
-export async function speak(text: string, rate = 0.82): Promise<void> {
-  const request = ++speechRequest;
+export async function stopSpeaking(): Promise<void> {
+  ++speechRequest;
   if (activeAudio) {
     activeAudio.pause();
     activeAudio.removeAttribute('src');
     activeAudio.load();
     activeAudio = undefined;
   }
-  const clip = (audioClips as Record<string, string>)[text.trim().toLowerCase()];
+  await Speech.stop();
+}
+
+export async function speak(text: string, rate = 0.82, clipKey = text): Promise<void> {
+  void stopSpeaking().catch(() => undefined);
+  const request = speechRequest;
+  const clip = (audioClips as Record<string, string>)[clipKey.trim().toLowerCase()];
   if (typeof Audio !== 'undefined' && clip) {
     void Speech.stop().catch(() => undefined);
     const player = new Audio(`${appConfig.expo.experiments.baseUrl}/${clip}`);
@@ -98,5 +104,5 @@ export async function speak(text: string, rate = 0.82): Promise<void> {
 }
 
 export function speakLetter(letter: string): Promise<void> {
-  return speak(letterSound(letter).spoken, 0.64);
+  return speak(letterSound(letter).spoken, 0.64, `letter:${letter.toLowerCase()}`);
 }

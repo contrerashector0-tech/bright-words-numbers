@@ -21,6 +21,14 @@ async def main():
     speech = (ROOT / "src/lib/speech.ts").read_text(encoding="utf-8")
     sounds = dict(re.findall(r"([a-z]): \{ spoken: '([^']+)'", speech))
     prompts = {text.lower(): (text, "-8%") for text in learning["words"] + learning["numbers"]}
+    sentences = json.loads((ROOT / "src/data/sentences.json").read_text())
+    vocabulary = {word.lower() for word in learning["words"]}
+    for sentence in sentences:
+        words = re.findall(r"[A-Za-z]+", sentence)
+        if not 4 <= len(words) <= 5 or any(word.lower() not in vocabulary for word in words):
+            raise ValueError(f"Invalid practice sentence: {sentence}")
+        prompts[sentence.lower()] = (sentence, "-12%")
+    prompts["has"] = ("Has.", "-12%")
     for sound in sounds.values():
         prompts[sound.lower()] = (sound, "-18%")
     for word in learning["words"]:
@@ -32,13 +40,14 @@ async def main():
     semaphore = asyncio.Semaphore(3)
 
     async def generate(key, text, rate):
-        filename = hashlib.sha256(f"{VOICE}|{rate}|{text}".encode()).hexdigest()[:20] + ".mp3"
+        selected_voice = "en-US-GuyNeural" if key == "has" else VOICE
+        filename = hashlib.sha256(f"{selected_voice}|{rate}|{text}".encode()).hexdigest()[:20] + ".mp3"
         target = output / filename
         async with semaphore:
             if not target.exists() or target.stat().st_size < 1000:
                 for attempt in range(3):
                     try:
-                        await edge_tts.Communicate(text, VOICE, rate=rate).save(str(target))
+                        await edge_tts.Communicate(text, selected_voice, rate=rate).save(str(target))
                         if target.stat().st_size < 1000:
                             raise RuntimeError(f"Empty clip: {text}")
                         break
@@ -49,6 +58,7 @@ async def main():
             manifest[key] = f"audio/andrew-v1/{filename}"
 
     await asyncio.gather(*(generate(key, text, rate) for key, (text, rate) in prompts.items()))
+    manifest.update(json.loads((ROOT / "src/data/phonics-clips.json").read_text()))
     (ROOT / "src/data/audio-clips.json").write_text(json.dumps(dict(sorted(manifest.items())), indent=2) + "\n", encoding="utf-8")
     print(f"Generated and verified {len(manifest)} clips using {VOICE}.")
 

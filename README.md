@@ -8,7 +8,9 @@ An iPad-first learning app for practicing kindergarten sight words and numbers 1
 
 ## Current prototype
 
-- Home screen with **Words** and **Numbers** choices
+- Home screen with **Words**, **Numbers**, and **Read** choices
+- 17 four-to-five-word sentences using the existing sight-word vocabulary
+- Tap individual sentence words or play the whole sentence; previous, next, and random practice
 - 44 unique high-frequency words (duplicates removed)
 - Whole-word speech
 - Tap-to-hear letter sound practice
@@ -34,14 +36,29 @@ If the app is silent on the iPad, turn off Silent Mode and raise the media volum
 The website plays bundled Andrew Neural male audio for words, numbers, digits,
 and the existing letter/blend prompts. Clips are generated at a gentle pace and
 played at their original pitch, rather than slowing down the device voice.
-This is not ChatGPT's Spruce voice. Phonics prompts remain approximations and
-should be checked with a teacher before using them as pronunciation instruction.
+This is not ChatGPT's Spruce voice. Letter buttons now use isolated phonemes
+from eSpeak NG example-word synthesis, rather than asking TTS to read strings
+like `sss`. S is a sustained 0.85-second unvoiced sound. These deliberately
+isolated phonics clips sound different from the neural whole-word voice.
+Blends use the word's phoneme sequence (including irregular pronunciations),
+followed by the word. `has` has a replacement Guy Neural recording.
+Letter buttons teach a common sound, not every possible pronunciation of that
+letter within a word. Pronunciation still needs an on-device listening review.
 The native app and failed web playback retain device speech as a fallback.
 
 To regenerate clips, install `edge-tts==7.4.2` in Python and run
 `python scripts/generate-voice.py` with Node 24 available. Generation requires
 internet access; published playback uses only the bundled MP3 files and needs
 no API key. The manifest is written only after all clips succeed.
+
+To rebuild phonics, install `@echogarden/espeak-ng-emscripten@0.3.5` in an external
+build-tools directory, then run `node scripts/generate-phonics.mjs /path/to/espeak-ng.js`
+before `python scripts/generate-voice.py`. The synthesis engine is not shipped
+with the app; only generated WAV files are published. eSpeak NG source:
+https://github.com/echogarden-project/espeak-ng-emscripten (GPL-3.0).
+
+Run `python scripts/check-web-voice.py` for local browser checks or append
+`https://contrerashector0-tech.github.io` to verify the published version.
 
 ## Validation
 

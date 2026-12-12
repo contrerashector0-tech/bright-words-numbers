@@ -8,7 +8,7 @@ export function ChoiceCard({ emoji, title, subtitle, color, softColor, onPress }
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${subtitle}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, { backgroundColor: softColor }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, { minWidth: 240, backgroundColor: softColor }, pressed && styles.pressed]}
     >
       <View style={[styles.emojiCircle, { backgroundColor: color }]}><Text style={styles.emoji}>{emoji}</Text></View>
       <Text style={styles.title}>{title}</Text>

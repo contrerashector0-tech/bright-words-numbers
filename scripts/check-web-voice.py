@@ -3,6 +3,7 @@ import http.server
 import json
 from pathlib import Path
 import threading
+import sys
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -11,6 +12,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "/bright-words-numbers"
+REMOTE = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else None
 
 
 class SiteHandler(http.server.SimpleHTTPRequestHandler):
@@ -33,6 +35,7 @@ options.add_argument("--window-size=1024,1366")
 options.add_argument("--autoplay-policy=no-user-gesture-required")
 driver = webdriver.Chrome(options=options)
 driver.set_script_timeout(60)
+home = f"{REMOTE or f'http://127.0.0.1:{server.server_port}'}{BASE}/?release=read-phonics-v2"
 try:
     driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {"source": """
       window.voicePlayers = [];
@@ -49,7 +52,7 @@ try:
         originalSpeak(utterance);
       };
     """})
-    driver.get(f"http://127.0.0.1:{server.server_port}{BASE}/")
+    driver.get(home)
     wait = WebDriverWait(driver, 20)
     wait.until(lambda browser: browser.find_element(By.CSS_SELECTOR, '[aria-label^="WORDS."]')).click()
     wait.until(lambda browser: browser.find_element(By.XPATH, "//*[text()='big']")).click()
@@ -64,12 +67,42 @@ try:
     wait.until(lambda browser: browser.execute_script("return voicePlayers.at(-1).currentTime > 0"))
     driver.find_element(By.CSS_SELECTOR, '[aria-label^="b makes the sound"]').click()
     wait.until(lambda browser: browser.execute_script("return voicePlayers.at(-1).currentTime > 0"))
-    driver.get(f"http://127.0.0.1:{server.server_port}{BASE}/number/17")
+    driver.get(home)
+    wait.until(lambda browser: browser.find_element(By.CSS_SELECTOR, '[aria-label^="NUMBERS."]')).click()
+    wait.until(lambda browser: browser.find_element(By.XPATH, "//*[text()='17']")).click()
     wait.until(lambda browser: browser.find_element(By.CSS_SELECTOR, '[aria-label="Hear the number seventeen"]')).click()
     wait.until(lambda browser: browser.execute_script("return voicePlayers.length && voicePlayers.at(-1).currentTime > 0"))
     driver.find_element(By.CSS_SELECTOR, '[aria-label="7, seven"]').click()
     wait.until(lambda browser: browser.execute_script("return voicePlayers.at(-1).currentTime > 0"))
     assert driver.execute_script("return fallbackCount") == 0, "Unexpected device voice"
+    driver.get(home)
+    wait.until(lambda browser: browser.find_element(By.CSS_SELECTOR, '[aria-label^="READ."]')).click()
+    wait.until(lambda browser: browser.find_element(By.CSS_SELECTOR, '[aria-label="Hear the whole sentence"]')).click()
+    wait.until(lambda browser: browser.execute_script("return voicePlayers.length && voicePlayers.at(-1).currentTime > 0"))
+    driver.find_element(By.CSS_SELECTOR, '[aria-label="Hear word can"]').click()
+    wait.until(lambda browser: browser.execute_script("return voicePlayers.at(-1).currentTime > 0"))
+    driver.find_element(By.CSS_SELECTOR, '[aria-label="Next card"]').click()
+    assert driver.execute_script("return voicePlayers.every(player => player.paused)")
+    wait.until(lambda browser: browser.find_element(By.CSS_SELECTOR, '[aria-label="Hear word me"]'))
+    driver.find_element(By.CSS_SELECTOR, '[aria-label="Read a random sentence"]').click()
+    assert not driver.find_elements(By.XPATH, "//*[text()='Sentence 2 of 17']")
+    for width, height in [(768, 1024), (1024, 768), (390, 844)]:
+        driver.set_window_size(width, height)
+        assert driver.execute_script("return document.documentElement.scrollWidth <= innerWidth"), "Horizontal overflow"
+    driver.save_screenshot(str(ROOT / 'previews/read-practice.png'))
+    driver.set_window_size(1024, 1366)
+    driver.get(home)
+    wait.until(lambda browser: browser.find_element(By.CSS_SELECTOR, '[aria-label^="WORDS."]')).click()
+    wait.until(lambda browser: browser.find_element(By.CSS_SELECTOR, '[aria-label="Practice the word has"]')).click()
+    wait.until(lambda browser: browser.find_element(By.CSS_SELECTOR, '[aria-label="Hear the word has"]')).click()
+    wait.until(lambda browser: browser.execute_script("return voicePlayers.length && voicePlayers.at(-1).currentTime > 0"))
+    manifest = json.loads((ROOT / 'src/data/audio-clips.json').read_text())
+    assert driver.execute_script("return voicePlayers.at(-1).src").endswith(manifest['has'])
+    driver.find_element(By.CSS_SELECTOR, '[aria-label^="s makes the sound"]').click()
+    wait.until(lambda browser: browser.execute_script("return voicePlayers.at(-1).currentTime > 0"))
+    assert driver.execute_script("return voicePlayers.at(-1).src.endsWith('/phonics-v2/s.wav')")
+    assert driver.execute_script("return voicePlayers.at(-1).duration >= 0.8")
+    assert driver.execute_script("return fallbackCount") == 0
     clips = list(json.loads((ROOT / "src/data/audio-clips.json").read_text()).values())
     result = driver.execute_async_script("""
       const [clips, base, done] = arguments;
@@ -83,7 +116,7 @@ try:
         .catch(error => done({ok: false, error: String(error)}));
     """, clips, BASE)
     assert result["ok"], result
-    print(json.dumps({"wordNumberDigitBlendLetterPlayback": "passed", "rapidTapCancellation": "passed", "decodedClips": result["count"]}))
+    print(json.dumps({"wordNumberDigitBlendLetterPlayback": "passed", "readingNavigationAndAudio": "passed", "sustainedSAndHas": "passed", "responsiveWidths": [768, 1024, 390], "rapidTapCancellation": "passed", "decodedClips": result["count"]}))
 finally:
     driver.quit()
     server.shutdown()

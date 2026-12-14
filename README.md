@@ -8,7 +8,11 @@ An iPad-first learning app for practicing kindergarten sight words and numbers 1
 
 ## Current prototype
 
-- Home screen with **Words**, **Numbers**, and **Read** choices
+- Home screen with **Words**, **Numbers**, **Read**, **Shapes**, and **Test** choices
+- Seven shape drawings with tap-to-hear names: square, triangle, circle, rectangle, heart, oval, and star
+- Parent-guided tests for uppercase/lowercase letters, letter sounds, shapes, 11 colors, and numbers 1–20
+- Mixed 10-question tests, manual Got it/Practice/Skip marks, answer review, undo, results by category, and retry of practice/skipped items
+- Test results are session-only and disappear when leaving or refreshing; no child identity, recordings, or results are uploaded
 - 17 four-to-five-word sentences using the existing sight-word vocabulary
 - Tap individual sentence words or play the whole sentence; previous, next, and random practice
 - 44 unique high-frequency words (duplicates removed)

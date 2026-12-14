@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { CATEGORIES, createTestItems, shuffled, summarize } from '../src/data/assessment.ts';
+
+const shapes = JSON.parse(fs.readFileSync(new URL('../src/data/shapes.json', import.meta.url)));
+const items = createTestItems(shapes);
+assert.equal(items.length, 116);
+assert.equal(new Set(items.map(item => item.id)).size, items.length);
+assert.deepEqual(CATEGORIES.map(category => items.filter(item => item.category === category.id).length), [26, 26, 26, 7, 11, 20]);
+assert.equal(items.find(item => item.id === 'colors:White').color, '#FFFFFF');
+const original = items.map(item => item.id);
+const shuffledItems = shuffled(items);
+assert.deepEqual(items.map(item => item.id), original);
+assert.deepEqual(shuffledItems.map(item => item.id).sort(), [...original].sort());
+assert.deepEqual(summarize([]), { got: 0, practice: 0, skipped: 0, review: [] });
+const summary = summarize([{ item: items[0], mark: 'got' }, { item: items[1], mark: 'practice' }, { item: items[2], mark: 'skip' }]);
+assert.equal(summary.got, 1);
+assert.equal(summary.practice, 1);
+assert.equal(summary.skipped, 1);
+assert.deepEqual(summary.review.map(item => item.id), [items[1].id, items[2].id]);
+console.log('Assessment coverage, uniqueness, shuffle, score, and review tests passed.');

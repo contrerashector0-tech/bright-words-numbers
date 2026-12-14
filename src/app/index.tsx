@@ -16,6 +16,8 @@ export default function HomeScreen() {
           <ChoiceCard emoji="Aa" title="WORDS" subtitle="See it, hear it, sound it out" color="#7457E8" softColor="#EEE9FF" onPress={() => router.push('/words')} />
           <ChoiceCard emoji="123" title="NUMBERS" subtitle="Count from 1 all the way to 100" color="#138B75" softColor="#DFF7F0" onPress={() => router.push('/numbers')} />
           <ChoiceCard emoji="Aa →" title="READ" subtitle="Little words become sentences" color="#BC542B" softColor="#FFF0E0" onPress={() => router.push('/read')} />
+          <ChoiceCard emoji="△ ○" title="SHAPES" subtitle="Look, tap, and name each shape" color="#2474A6" softColor="#E6F3FC" onPress={() => router.push('/shapes')} />
+          <ChoiceCard emoji="✓" title="TEST" subtitle="Show what you know together" color="#8C5737" softColor="#F7EBDD" onPress={() => router.push('/test')} />
         </View>
       </ScrollView>
     </ScreenShell>

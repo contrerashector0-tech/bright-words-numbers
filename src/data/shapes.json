@@ -1,0 +1,9 @@
+[
+  { "id": "square", "name": "Square" },
+  { "id": "triangle", "name": "Triangle" },
+  { "id": "circle", "name": "Circle" },
+  { "id": "rectangle", "name": "Rectangle" },
+  { "id": "heart", "name": "Heart" },
+  { "id": "oval", "name": "Oval" },
+  { "id": "star", "name": "Star" }
+]

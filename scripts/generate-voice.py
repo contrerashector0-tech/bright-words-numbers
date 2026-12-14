@@ -16,11 +16,15 @@ async def main():
     learning = json.loads(subprocess.check_output([
         "node", "--input-type=module", "-e",
         "import {WORDS, numberName} from './src/data/learning.ts'; "
-        "console.log(JSON.stringify({words: WORDS, numbers: Array.from({length:101}, (_, index) => numberName(index))}));",
+        "import {createTestItems} from './src/data/assessment.ts'; "
+        "import fs from 'node:fs'; const shapes = JSON.parse(fs.readFileSync('src/data/shapes.json')); "
+        "console.log(JSON.stringify({words: WORDS, extras: createTestItems(shapes).filter(item => ['shapes','colors'].includes(item.category)).map(item => item.answer), numbers: Array.from({length:101}, (_, index) => numberName(index))}));",
     ], cwd=ROOT, text=True))
     speech = (ROOT / "src/lib/speech.ts").read_text(encoding="utf-8")
     sounds = dict(re.findall(r"([a-z]): \{ spoken: '([^']+)'", speech))
     prompts = {text.lower(): (text, "-8%") for text in learning["words"] + learning["numbers"]}
+    for text in learning["extras"]:
+        prompts[text.lower()] = (text, "-8%")
     sentences = json.loads((ROOT / "src/data/sentences.json").read_text())
     vocabulary = {word.lower() for word in learning["words"]}
     for sentence in sentences:

@@ -13,6 +13,7 @@ export default function HomeScreen() {
           <Text style={styles.subtitle}>Pick a learning adventure!</Text>
         </View>
         <View style={styles.cards}>
+          <ChoiceCard emoji="✎" title="TRACE" subtitle="Letters, numbers, and your own words" color="#7457E8" softColor="#EEE9FF" onPress={() => router.push('/trace')} />
           <ChoiceCard emoji="Aa" title="WORDS" subtitle="See it, hear it, sound it out" color="#7457E8" softColor="#EEE9FF" onPress={() => router.push('/words')} />
           <ChoiceCard emoji="123" title="NUMBERS" subtitle="Count from 1 all the way to 100" color="#138B75" softColor="#DFF7F0" onPress={() => router.push('/numbers')} />
           <ChoiceCard emoji="Aa →" title="READ" subtitle="Little words become sentences" color="#BC542B" softColor="#FFF0E0" onPress={() => router.push('/read')} />

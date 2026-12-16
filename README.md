@@ -72,3 +72,10 @@ npx expo lint
 npx expo-doctor
 npx expo export --platform web
 ```
+# Tracing practice
+
+The Trace page on the website provides paired uppercase/lowercase A–Z, numbers 0–20, and custom text (up to 12 English letters, digits, or spaces). Original vector print guides include numbered starting points, direction arrows, and an animated demonstration. These are one simple handwriting style, not a school-specific curriculum.
+
+Draw with pointer input (mouse, finger, or stylus), undo, clear, and change ink color. Pencil-only mode ignores non-pen input; actual Apple Pencil behavior should be checked in Safari on the device. The drawing area disables scrolling while writing; use the surrounding page to scroll. Changing the practice item clears ink. Custom text and ink remain in memory only and are not uploaded or saved. Native builds show a link instruction to use the website rather than pretending to support the web drawing surface.
+
+Validation: `node scripts/check-tracing.mjs` and, after `npm run export:web`, `python scripts/check-tracing.py`. Pass a site origin as the Python script's first argument to check deployment.

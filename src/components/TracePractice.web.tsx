@@ -1,5 +1,7 @@
 import { CSSProperties, PointerEvent, useEffect, useRef, useState } from 'react';
 import { strokes, validTraceText } from '@/data/tracing';
+import { numberName } from '@/data/learning';
+import { speak, stopSpeaking } from '@/lib/speech';
 
 type Ink = { points: string; color: string };
 const button: CSSProperties = { padding: '12px 16px', border: '2px solid #DED7EF', borderRadius: 16, background: '#fff', color: '#453178', font: 'inherit', fontWeight: 700, cursor: 'pointer', minHeight: 46 };
@@ -35,7 +37,7 @@ function Board({ text, penOnly }: { text: string; penOnly: boolean }) {
   const [color, setColor] = useState('#7457E8');
   const [playing, setPlaying] = useState(false);
   const [dot, setDot] = useState<{ x: number; y: number; step: number }>();
-  const columns = text.length <= 2 ? 2 : Math.min(text.length, 4);
+  const columns = Math.max(2, text.length);
   const height = Math.ceil(text.length / columns) * 170;
   useEffect(() => {
     if (!playing) return;
@@ -118,12 +120,18 @@ export default function TracePractice() {
   const [word, setWord] = useState('');
   const [error, setError] = useState('');
   const [penOnly, setPenOnly] = useState(false);
+  useEffect(() => () => { void stopSpeaking(); }, []);
+  useEffect(() => { void stopSpeaking(); }, [mode, letter, number]);
   const text = mode === 'letters' ? letter + letter.toLowerCase() : mode === 'numbers' ? number : word;
   return <div style={{ overflowY: 'auto', padding: '12px 18px 24px', color: '#26344D', fontFamily: 'system-ui, sans-serif' }}>
     <div style={{ maxWidth: 850, margin: '0 auto', display: 'grid', gap: 16 }}>
       <nav aria-label="Tracing modes" style={row}>{[['letters', 'Letters A–Z'], ['numbers', 'Numbers 0–20'], ['custom', 'My word']].map(([id, label]) => <button key={id} style={{ ...button, background: mode === id ? '#EEE9FF' : 'white' }} aria-pressed={mode === id} onClick={() => setMode(id)}>{label}</button>)}</nav>
       {mode === 'letters' && <div style={row}>{[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(value => <button key={value} style={{ ...button, background: letter === value ? '#EEE9FF' : 'white' }} aria-label={`Trace ${value} and ${value.toLowerCase()}`} aria-pressed={letter === value} onClick={() => setLetter(value)}>{value}{value.toLowerCase()}</button>)}</div>}
       {mode === 'numbers' && <label style={row}>Choose a number <select aria-label="Choose a number" value={number} onChange={event => setNumber(event.target.value)} style={button}>{Array.from({ length: 21 }, (_, value) => <option key={value}>{value}</option>)}</select></label>}
+      {mode !== 'custom' && <button style={{ ...button, justifySelf: 'center' }} onClick={() => {
+        if (mode === 'letters') void speak(`The letter ${letter}.`, 0.82, `letter-name:${letter.toLowerCase()}`);
+        else void speak(numberName(Number(number)));
+      }}>{mode === 'letters' ? `Hear letter ${letter}` : `Hear number ${number}`}</button>}
       <label style={{ textAlign: 'center' }}><input type="checkbox" checked={penOnly} onChange={event => setPenOnly(event.target.checked)} /> Pencil only (ignore finger/palm marks)</label>
       <p style={{ textAlign: 'center', margin: 0 }}>Use a pencil, finger, or mouse. Scroll using the space outside the writing box. Changing practice clears the ink.</p>
       {text ? <Board key={`${mode}:${text}`} text={text} penOnly={penOnly} /> : <div style={{ padding: 60, border: '2px dashed #C8BDD9', borderRadius: 20, textAlign: 'center' }}>Type a word below to make your tracing guide.</div>}

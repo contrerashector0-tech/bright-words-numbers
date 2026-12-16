@@ -23,6 +23,8 @@ async def main():
     speech = (ROOT / "src/lib/speech.ts").read_text(encoding="utf-8")
     sounds = dict(re.findall(r"([a-z]): \{ spoken: '([^']+)'", speech))
     prompts = {text.lower(): (text, "-8%") for text in learning["words"] + learning["numbers"]}
+    for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+        prompts[f"letter-name:{letter.lower()}"] = (f"The letter {letter}.", "-8%")
     for text in learning["extras"]:
         prompts[text.lower()] = (text, "-8%")
     sentences = json.loads((ROOT / "src/data/sentences.json").read_text())

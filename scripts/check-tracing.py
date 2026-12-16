@@ -48,9 +48,15 @@ def canvas():
 
 
 try:
+    driver.execute_cdp_cmd('Page.addScriptToEvaluateOnNewDocument', {'source': '''
+      window.players=[]; const NativeAudio=window.Audio;
+      window.Audio=function(src){const audio=new NativeAudio(src); players.push(audio); return audio;};
+    '''})
     driver.get(f'{origin}{BASE}/?release=trace-v1')
     find('[aria-label^="TRACE."]').click()
     canvas()
+    click('Hear letter A')
+    wait.until(lambda browser: browser.execute_script('return players.length && players.at(-1).currentTime > 0'))
     for letter in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
         find(f'[aria-label="Trace {letter} and {letter.lower()}"]').click()
         wait.until(lambda browser: canvas().get_attribute('aria-label') == f'Tracing canvas for {letter}{letter.lower()}')
@@ -83,19 +89,24 @@ try:
     from selenium.webdriver.support.ui import Select
     Select(select).select_by_visible_text('20')
     wait.until(lambda browser: canvas().get_attribute('aria-label') == 'Tracing canvas for 20')
+    click('Hear number 20')
+    wait.until(lambda browser: browser.execute_script('return players.at(-1).currentTime > 0'))
     click('My word')
     word = find('#trace-word')
-    word.send_keys('Abc xyz 123')
+    word.send_keys('Olivia')
     click('Make tracing guide')
-    wait.until(lambda browser: canvas().get_attribute('aria-label') == 'Tracing canvas for Abc xyz 123')
+    wait.until(lambda browser: canvas().get_attribute('aria-label') == 'Tracing canvas for Olivia')
+    assert driver.execute_script('return arguments[0].getAttribute("viewBox")', canvas()) == '0 0 670 170'
+    assert driver.execute_script('return [...document.querySelectorAll("[data-glyph]")].every(g=>g.transform.baseVal.getItem(0).matrix.f === 8)')
     word.clear()
     word.send_keys('hello!')
     click('Make tracing guide')
     find('[role="alert"]')
-    assert canvas().get_attribute('aria-label') == 'Tracing canvas for Abc xyz 123'
+    assert canvas().get_attribute('aria-label') == 'Tracing canvas for Olivia'
     for width, height in [(390, 844), (768, 1024), (1024, 768)]:
         driver.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {'width': width, 'height': height, 'deviceScaleFactor': 1, 'mobile': True})
         assert driver.execute_script('return document.documentElement.scrollWidth <= innerWidth')
+        assert driver.execute_script('return arguments[0].getAttribute("viewBox")', canvas()) == '0 0 670 170'
     errors = [entry for entry in driver.get_log('browser') if entry['level'] == 'SEVERE' and 'favicon' not in entry['message']]
     assert not errors, json.dumps(errors)
     print('PASS: A-Z paired guides, real mouse drawing, undo/clear, animation, pencil-only filtering, synthetic pen, numbers, custom text/validation, responsive widths, no browser errors.')

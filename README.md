@@ -74,6 +74,8 @@ npx expo export --platform web
 ```
 # Tracing practice
 
+Shapes are also available in Trace, with one continuous outline, a starting point, direction arrow, animation, and the same ink controls. The Shapes grid's Random button opens a dedicated single-shape practice screen with previous/next/random navigation. Words now use letter names and a Spell the word button instead of phonics/blending; whole-word pronunciation remains available. The separate letter-sounds assessment is unchanged.
+
 Custom text fits on a single row, scaling down for longer words. Letter and number modes include a Hear button; letter names use separate recorded clips so they do not play phonics sounds or sight words by mistake.
 
 The Trace page on the website provides paired uppercase/lowercase A–Z, numbers 0–20, and custom text (up to 12 English letters, digits, or spaces). Original vector print guides include numbered starting points, direction arrows, and an animated demonstration. These are one simple handwriting style, not a school-specific curriculum.

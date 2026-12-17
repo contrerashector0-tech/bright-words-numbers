@@ -63,9 +63,11 @@ try:
     wait.until(lambda browser: browser.execute_script("return voicePlayers.at(-1).currentTime > 0"))
     assert driver.execute_script("return voicePlayers.slice(0,-1).every(player => player.paused)"), "Overlapping audio"
     assert driver.execute_script("return fallbackCount") == 0, "Unexpected device voice"
-    driver.find_element(By.CSS_SELECTOR, '[aria-label="Blend the sounds in big"]').click()
+    driver.find_element(By.CSS_SELECTOR, '[aria-label="Spell big"]').click()
     wait.until(lambda browser: browser.execute_script("return voicePlayers.at(-1).currentTime > 0"))
-    driver.find_element(By.CSS_SELECTOR, '[aria-label^="b makes the sound"]').click()
+    manifest = json.loads((ROOT / 'src/data/audio-clips.json').read_text())
+    assert driver.execute_script('return voicePlayers.at(-1).src').endswith(manifest['spelling:big'])
+    driver.find_element(By.CSS_SELECTOR, '[aria-label="Hear letter B"]').click()
     wait.until(lambda browser: browser.execute_script("return voicePlayers.at(-1).currentTime > 0"))
     driver.get(home)
     wait.until(lambda browser: browser.find_element(By.CSS_SELECTOR, '[aria-label^="NUMBERS."]')).click()
@@ -98,10 +100,9 @@ try:
     wait.until(lambda browser: browser.execute_script("return voicePlayers.length && voicePlayers.at(-1).currentTime > 0"))
     manifest = json.loads((ROOT / 'src/data/audio-clips.json').read_text())
     assert driver.execute_script("return voicePlayers.at(-1).src").endswith(manifest['has'])
-    driver.find_element(By.CSS_SELECTOR, '[aria-label^="s makes the sound"]').click()
+    driver.find_element(By.CSS_SELECTOR, '[aria-label="Hear letter S"]').click()
     wait.until(lambda browser: browser.execute_script("return voicePlayers.at(-1).currentTime > 0"))
-    assert driver.execute_script("return voicePlayers.at(-1).src.endsWith('/phonics-v2/s.wav')")
-    assert driver.execute_script("return voicePlayers.at(-1).duration >= 0.8")
+    assert driver.execute_script('return voicePlayers.at(-1).src').endswith(manifest['letter-name:s'])
     assert driver.execute_script("return fallbackCount") == 0
     clips = list(json.loads((ROOT / "src/data/audio-clips.json").read_text()).values())
     result = driver.execute_async_script("""

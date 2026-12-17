@@ -38,6 +38,7 @@ async def main():
     for sound in sounds.values():
         prompts[sound.lower()] = (sound, "-18%")
     for word in learning["words"]:
+        prompts[f"spelling:{word.lower()}"] = (", ".join(word.upper()) + ".", "-18%")
         blended = ", ".join(sounds[letter.lower()].split(",")[0] for letter in word) + ". " + word
         prompts[blended.lower()] = (blended, "-18%")
     output = ROOT / "public/audio/andrew-v1"

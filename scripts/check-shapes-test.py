@@ -60,6 +60,14 @@ try:
     for shape in shapes:
         button('Hear shape ' + shape['name']).click()
         wait.until(lambda browser: browser.execute_script('return players.length && players.at(-1).currentTime > 0'))
+    button('Practice a random shape').click()
+    single = wait.until(lambda browser: next((element for element in browser.find_elements(By.CSS_SELECTOR, '[aria-label^="Hear the shape "]') if element.is_displayed()), None))
+    first = single.get_attribute('aria-label')
+    single.click()
+    wait.until(lambda browser: browser.execute_script('return players.at(-1).currentTime > 0'))
+    button('Practice another random shape').click()
+    wait.until(lambda browser: any(element.is_displayed() and element.get_attribute('aria-label') != first for element in browser.find_elements(By.CSS_SELECTOR, '[aria-label^="Hear the shape "]')))
+    assert len([element for element in driver.find_elements(By.CSS_SELECTOR, '[aria-label^="Hear the shape "]') if element.is_displayed()]) == 1
     button('Go home').click()
     clickable('[aria-label^="TEST."]').click()
     wait.until(lambda browser: len(browser.find_elements(By.CSS_SELECTOR, '[aria-label^="Start "]')) == 6)

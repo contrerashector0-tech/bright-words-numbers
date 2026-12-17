@@ -2,6 +2,8 @@ import { CSSProperties, PointerEvent, useEffect, useRef, useState } from 'react'
 import { strokes, validTraceText } from '@/data/tracing';
 import { numberName } from '@/data/learning';
 import { speak, stopSpeaking } from '@/lib/speech';
+import shapes from '@/data/shapes.json';
+import { shapeStrokes } from '@/data/shape-tracing';
 
 type Ink = { points: string; color: string };
 const button: CSSProperties = { padding: '12px 16px', border: '2px solid #DED7EF', borderRadius: 16, background: '#fff', color: '#453178', font: 'inherit', fontWeight: 700, cursor: 'pointer', minHeight: 46 };
@@ -29,7 +31,7 @@ function Guide({ path, index, badgeOffset }: { path: string; index: number; badg
   </g>;
 }
 
-function Board({ text, penOnly }: { text: string; penOnly: boolean }) {
+function Board({ text, penOnly, shape }: { text: string; penOnly: boolean; shape?: string }) {
   const svg = useRef<SVGSVGElement>(null);
   const active = useRef<{ id: number; points: string[] } | null>(null);
   const [ink, setInk] = useState<Ink[]>([]);
@@ -37,8 +39,10 @@ function Board({ text, penOnly }: { text: string; penOnly: boolean }) {
   const [color, setColor] = useState('#7457E8');
   const [playing, setPlaying] = useState(false);
   const [dot, setDot] = useState<{ x: number; y: number; step: number }>();
-  const columns = Math.max(2, text.length);
-  const height = Math.ceil(text.length / columns) * 170;
+  const glyphs = shape ? [shape] : [...text];
+  const guides = shape ? shapeStrokes : strokes;
+  const columns = shape ? 1 : Math.max(2, text.length);
+  const height = 170;
   useEffect(() => {
     if (!playing) return;
     const paths = Array.from(svg.current!.querySelectorAll<SVGPathElement>('[data-guide]'));
@@ -76,7 +80,7 @@ function Board({ text, penOnly }: { text: string; penOnly: boolean }) {
       <button style={button} disabled={!ink.length} onClick={() => setInk([])}>Clear writing</button>
       <label>Ink <select aria-label="Ink color" value={color} onChange={event => setColor(event.target.value)} style={button}><option value="#7457E8">Purple</option><option value="#167460">Green</option><option value="#C14D24">Orange</option></select></label>
     </div>
-    <p style={{ textAlign: 'center', margin: '10px 0' }}>Start at 1 on each letter. Follow the arrows. Lift between numbered strokes.</p>
+    <p style={{ textAlign: 'center', margin: '10px 0' }}>Start at 1. Follow the arrows. Lift between numbered strokes.</p>
     <svg ref={svg} aria-label={`Tracing canvas for ${text}`} role="img" viewBox={`0 0 ${columns * 110 + 10} ${height}`} style={{ display: 'block', width: '100%', background: '#fff', border: '2px solid #DED7EF', borderRadius: 20, touchAction: 'none', userSelect: 'none' }}
       onPointerDown={event => {
         if ((penOnly && event.pointerType !== 'pen') || active.current || event.button !== 0) return;
@@ -93,15 +97,15 @@ function Board({ text, penOnly }: { text: string; penOnly: boolean }) {
         setDraft(active.current.points.join(' '));
       }} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}>
       <g pointerEvents="none">
-        {Array.from({ length: Math.ceil(text.length / columns) }, (_, index) => <g key={index}>
+        {!shape && Array.from({ length: Math.ceil(text.length / columns) }, (_, index) => <g key={index}>
           {[28, 63, 118, 153].map((line, lineIndex) => <line key={line} x1="5" x2={columns * 110 + 5} y1={index * 170 + line} y2={index * 170 + line} stroke="#DFE7EF" strokeWidth="0.8" strokeDasharray={lineIndex === 1 ? '4 4' : undefined} />)}
         </g>)}
-        {[...text].map((letter, glyph) => <g key={glyph} data-glyph={glyph} transform={`translate(${(glyph % columns) * 110 + 5} ${Math.floor(glyph / columns) * 170 + 8})`}>
+        {glyphs.map((letter, glyph) => <g key={glyph} data-glyph={glyph} transform={`translate(${(glyph % columns) * 110 + 5} ${Math.floor(glyph / columns) * 170 + 8})`}>
           <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-            {(strokes[letter] ?? []).map((path, index) => <path key={index} d={path} stroke="#AEB6C2" strokeWidth="17" />)}
-            {(strokes[letter] ?? []).map((path, index) => <path key={index} d={path} stroke="#FAFBFD" strokeWidth="14" />)}
+            {(guides[letter] ?? []).map((path, index) => <path key={index} d={path} stroke="#AEB6C2" strokeWidth="17" />)}
+            {(guides[letter] ?? []).map((path, index) => <path key={index} d={path} stroke="#FAFBFD" strokeWidth="14" />)}
           </g>
-          {(strokes[letter] ?? []).map((path, index, paths) => <Guide key={index} path={path} index={index} badgeOffset={paths.slice(0, index).filter(previous => previous.match(/^M[\d.]+ [\d.]+/)?.[0] === path.match(/^M[\d.]+ [\d.]+/)?.[0]).length * 14} />)}
+          {(guides[letter] ?? []).map((path, index, paths) => <Guide key={index} path={path} index={index} badgeOffset={paths.slice(0, index).filter(previous => previous.match(/^M[\d.]+ [\d.]+/)?.[0] === path.match(/^M[\d.]+ [\d.]+/)?.[0]).length * 14} />)}
         </g>)}
         {ink.map((stroke, index) => <polyline data-ink key={index} points={stroke.points} fill="none" stroke={stroke.color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />)}
         <polyline points={draft} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
@@ -116,25 +120,29 @@ export default function TracePractice() {
   const [mode, setMode] = useState('letters');
   const [letter, setLetter] = useState('A');
   const [number, setNumber] = useState('0');
+  const [shape, setShape] = useState(shapes[0].id);
   const [input, setInput] = useState('');
   const [word, setWord] = useState('');
   const [error, setError] = useState('');
   const [penOnly, setPenOnly] = useState(false);
   useEffect(() => () => { void stopSpeaking(); }, []);
-  useEffect(() => { void stopSpeaking(); }, [mode, letter, number]);
-  const text = mode === 'letters' ? letter + letter.toLowerCase() : mode === 'numbers' ? number : word;
+  useEffect(() => { void stopSpeaking(); }, [mode, letter, number, shape]);
+  const shapeName = shapes.find(item => item.id === shape)!.name;
+  const text = mode === 'letters' ? letter + letter.toLowerCase() : mode === 'numbers' ? number : mode === 'shapes' ? shapeName : word;
   return <div style={{ overflowY: 'auto', padding: '12px 18px 24px', color: '#26344D', fontFamily: 'system-ui, sans-serif' }}>
     <div style={{ maxWidth: 850, margin: '0 auto', display: 'grid', gap: 16 }}>
-      <nav aria-label="Tracing modes" style={row}>{[['letters', 'Letters A–Z'], ['numbers', 'Numbers 0–20'], ['custom', 'My word']].map(([id, label]) => <button key={id} style={{ ...button, background: mode === id ? '#EEE9FF' : 'white' }} aria-pressed={mode === id} onClick={() => setMode(id)}>{label}</button>)}</nav>
+      <nav aria-label="Tracing modes" style={row}>{[['letters', 'Letters A–Z'], ['numbers', 'Numbers 0–20'], ['shapes', 'Shapes'], ['custom', 'My word']].map(([id, label]) => <button key={id} style={{ ...button, background: mode === id ? '#EEE9FF' : 'white' }} aria-pressed={mode === id} onClick={() => setMode(id)}>{label}</button>)}</nav>
+      {mode === 'shapes' && <div style={row}>{shapes.map(item => <button key={item.id} style={button} aria-pressed={shape === item.id} onClick={() => setShape(item.id)}>{item.name}</button>)}</div>}
       {mode === 'letters' && <div style={row}>{[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(value => <button key={value} style={{ ...button, background: letter === value ? '#EEE9FF' : 'white' }} aria-label={`Trace ${value} and ${value.toLowerCase()}`} aria-pressed={letter === value} onClick={() => setLetter(value)}>{value}{value.toLowerCase()}</button>)}</div>}
       {mode === 'numbers' && <label style={row}>Choose a number <select aria-label="Choose a number" value={number} onChange={event => setNumber(event.target.value)} style={button}>{Array.from({ length: 21 }, (_, value) => <option key={value}>{value}</option>)}</select></label>}
       {mode !== 'custom' && <button style={{ ...button, justifySelf: 'center' }} onClick={() => {
         if (mode === 'letters') void speak(`The letter ${letter}.`, 0.82, `letter-name:${letter.toLowerCase()}`);
+        else if (mode === 'shapes') void speak(shapeName);
         else void speak(numberName(Number(number)));
-      }}>{mode === 'letters' ? `Hear letter ${letter}` : `Hear number ${number}`}</button>}
+      }}>{mode === 'letters' ? `Hear letter ${letter}` : mode === 'shapes' ? `Hear shape ${shapeName}` : `Hear number ${number}`}</button>}
       <label style={{ textAlign: 'center' }}><input type="checkbox" checked={penOnly} onChange={event => setPenOnly(event.target.checked)} /> Pencil only (ignore finger/palm marks)</label>
       <p style={{ textAlign: 'center', margin: 0 }}>Use a pencil, finger, or mouse. Scroll using the space outside the writing box. Changing practice clears the ink.</p>
-      {text ? <Board key={`${mode}:${text}`} text={text} penOnly={penOnly} /> : <div style={{ padding: 60, border: '2px dashed #C8BDD9', borderRadius: 20, textAlign: 'center' }}>Type a word below to make your tracing guide.</div>}
+      {text ? <Board key={`${mode}:${text}`} text={text} penOnly={penOnly} shape={mode === 'shapes' ? shape : undefined} /> : <div style={{ padding: 60, border: '2px dashed #C8BDD9', borderRadius: 20, textAlign: 'center' }}>Type a word below to make your tracing guide.</div>}
       {mode === 'custom' && <form style={{ ...row, position: 'sticky', bottom: 0, background: '#FFFDF8', padding: 14, borderRadius: 18, border: '1px solid #DED7EF' }} onSubmit={event => {
         event.preventDefault();
         if (!validTraceText(input)) { setError('Use 1–12 English letters, digits, or spaces.'); return; }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Header } from '@/components/Header';
 import { ScreenShell } from '@/components/ScreenShell';
@@ -15,7 +16,7 @@ export default function ShapesScreen() {
     <ScreenShell accent="green">
       <Header title="Shapes" subtitle="Tap a shape to hear its name" showBack showHome />
       <ScrollView contentContainerStyle={styles.content}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Hear a random shape" onPress={() => hear(randomIndex(shapes.length, selected))} style={styles.random}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Practice a random shape" onPress={() => { void stopSpeaking(); router.push({ pathname: '/shape/[id]', params: { id: shapes[randomIndex(shapes.length, selected)].id } }); }} style={styles.random}>
           <Text style={styles.randomText}>↻  Surprise me!</Text>
         </Pressable>
         <View style={styles.grid}>

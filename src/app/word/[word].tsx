@@ -4,7 +4,8 @@ import { Header } from '@/components/Header';
 import { PracticeNav } from '@/components/PracticeNav';
 import { ScreenShell } from '@/components/ScreenShell';
 import { randomIndex, WORDS } from '@/data/learning';
-import { letterSound, speak, speakLetter } from '@/lib/speech';
+import { speak, stopSpeaking } from '@/lib/speech';
+import { useEffect } from 'react';
 
 export default function WordPracticeScreen() {
   const { word: rawWord } = useLocalSearchParams<{ word: string }>();
@@ -13,14 +14,14 @@ export default function WordPracticeScreen() {
   const safeIndex = index >= 0 ? index : 0;
   const currentWord = WORDS[safeIndex];
   const letters = currentWord.split('');
+  useEffect(() => () => { void stopSpeaking(); }, [currentWord]);
 
   const goToWord = (nextIndex: number) => {
     router.replace({ pathname: '/word/[word]', params: { word: WORDS[nextIndex] } });
   };
 
   const blend = () => {
-    const sounds = letters.map((letter) => letterSound(letter).spoken.split(',')[0]).join(', ');
-    speak(`${sounds}. ${currentWord}`, 0.62);
+    void speak(letters.join(', ').toUpperCase(), 0.7, `spelling:${currentWord.toLowerCase()}`);
   };
 
   return (
@@ -40,24 +41,24 @@ export default function WordPracticeScreen() {
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Tap each letter</Text>
-          <Text style={styles.sectionSubtitle}>Listen to the sound it makes</Text>
+          <Text style={styles.sectionSubtitle}>Listen to its letter name</Text>
         </View>
         <View style={styles.lettersRow}>
           {letters.map((letter, letterIndex) => (
             <Pressable
               key={`${letter}-${letterIndex}`}
               accessibilityRole="button"
-              accessibilityLabel={`${letter} makes the sound ${letterSound(letter).label}`}
-              onPress={() => speakLetter(letter)}
+              accessibilityLabel={`Hear letter ${letter.toUpperCase()}`}
+              onPress={() => speak(`The letter ${letter.toUpperCase()}.`, 0.82, `letter-name:${letter.toLowerCase()}`)}
               style={({ pressed }) => [styles.letterCard, pressed && styles.letterPressed]}
             >
               <Text style={styles.letter}>{letter}</Text>
-              <Text style={styles.soundLabel}>{letterSound(letter).label}</Text>
+              <Text style={styles.soundLabel}>{letter.toUpperCase()}</Text>
             </Pressable>
           ))}
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Blend the sounds in ${currentWord}`} onPress={blend} style={({ pressed }) => [styles.blendButton, pressed && styles.pressed]}>
-          <Text style={styles.blendIcon}>♫</Text><Text style={styles.blendText}>Blend the sounds</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Spell ${currentWord}`} onPress={blend} style={({ pressed }) => [styles.blendButton, pressed && styles.pressed]}>
+          <Text style={styles.blendIcon}>♫</Text><Text style={styles.blendText}>Spell the word</Text>
         </Pressable>
       </View>
       <PracticeNav color="#7457E8" randomLabel="Practice a random word" previousDisabled={safeIndex === 0} nextDisabled={safeIndex === WORDS.length - 1} onPrevious={() => goToWord(safeIndex - 1)} onRandom={() => goToWord(randomIndex(WORDS.length, safeIndex))} onNext={() => goToWord(safeIndex + 1)} />
